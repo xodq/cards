@@ -90,6 +90,7 @@ body:not([data-view=page]) #photoRow{display:none}
 #letter{font-size:calc(var(--u)*6);line-height:1.45}
 #bye{font-size:calc(var(--u)*8);line-height:1.25;margin-top:calc(var(--u)*6);text-align:right}
 #pup{position:absolute;left:100%;top:50%;width:calc(var(--u)*21);height:auto;transform:translate(-2%,-50%);pointer-events:none}
+#mute{position:absolute;z-index:14;top:10px;right:10px;min-width:64px;min-height:44px;padding:0 14px;border:0;border-radius:22px;background:#ffffffd9;color:#234a93;font-size:18px;box-shadow:0 2px 8px #0b1f4a55;cursor:pointer}
 #again{display:block;position:relative;margin:calc(var(--u)*5) auto;border:0;background:none;color:#fff;text-shadow:0 1px 5px #12306a;font-size:calc(var(--u)*5);padding:12px;text-decoration:underline;cursor:pointer}
 
 /* stickers */
@@ -166,6 +167,8 @@ body.edit[data-view=page] #card,body.edit[data-view=page] #page{display:block}
   </div>
   <div class="hint" id="hint1">tap the heart</div>
 </main>
+<audio id="song" src="song.mp3" preload="auto" loop></audio>
+<button id="mute" hidden>mute</button>
 
 <section id="panel" hidden aria-label="decorate">
   <div id="tabs"><button data-v="env">envelope</button><button data-v="page">letter</button></div>
@@ -386,6 +389,13 @@ function fold(){
   L.turn(180);L.put(L.k,0);
 }
 let step=0;
+// song starts on the tap (phones block it before that), pauses when the page is hidden
+const playSong=()=>{
+  const a=$('song'),m=$('mute');
+  a.play().then(()=>{m.hidden=false},()=>{});
+  m.onclick=()=>{a.muted=!a.muted;m.textContent=a.muted?'unmute':'mute'};
+  document.addEventListener('visibilitychange',()=>document.hidden?a.pause():a.play().catch(()=>{}));
+};
 if(!editing){
   for(const t of['caption','hello','letter','bye'])if(!D[t])$(t).hidden=true;
   fold();
@@ -393,7 +403,7 @@ if(!editing){
   document.fonts.ready.then(()=>step||fold());
   addEventListener('resize',()=>{step||fold()});
   $('seal').onclick=async()=>{
-    if(step)return;step=1;fold();
+    if(step)return;step=1;playSong();fold();
     const u=L.u;
     go($('hint1'),{opacity:0},200);
     // stickers sitting on the flap go away with it
